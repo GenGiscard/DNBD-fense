@@ -533,6 +533,8 @@ const CUSTOM_QUESTIONS=[
   //   good:"la liaison pivot", bads:["la liaison glissière","la liaison rotule","l'encastrement"],
   //   d:2, s:"Techno · liaisons", ex:"Pivot = 1 rotation ; glissière = 1 translation." },
 ];
+/* ═══ BASE DE DONNÉES DU JEU — changer UNIQUEMENT cette ligne pour migrer ═══ */
+const FB_ROOT='https://towerdefense-c303b-default-rtdb.europe-west1.firebasedatabase.app/td_duel';
 /* ════════════════ UTILS ════════════════ */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -946,7 +948,7 @@ function mergeBank(list){
 }
 mergeBank(CUSTOM_QUESTIONS);
 (async()=>{ /* banque distante optionnelle : td_duel/bank (silencieux hors ligne) */
-  try{const r=await fetch('https://evaluation-bloc-default-rtdb.europe-west1.firebasedatabase.app/td_duel/bank.json');
+  try{const r=await fetch(FB_ROOT+'/bank.json');
     if(r.ok){const data=await r.json();const n=mergeBank(Array.isArray(data)?data:Object.values(data||{}));
       if(n)console.log('BREVET TACTICS : '+n+' question(s) chargée(s) depuis Firebase')}}catch(e){}
 })();
@@ -2292,7 +2294,7 @@ function getQuestionAdaptive(day){
 }
 
 /* ════════════════ STATISTIQUES ENSEIGNANT (Firebase) ════════════════ */
-const FB_STATS='https://evaluation-bloc-default-rtdb.europe-west1.firebasedatabase.app/td_duel/stats/log.json';
+const FB_STATS=FB_ROOT+'/stats/log.json';
 function logAnswer(subject,diff,good){ // anonyme : notion, difficulté, réussite
   try{fetch(FB_STATS,{method:'POST',body:JSON.stringify({s:subject,d:diff,ok:good?1:0,t:Date.now()})}).catch(()=>{})}catch(e){}
 }
@@ -2420,7 +2422,7 @@ $('#btnReplay').addEventListener('click',()=>{
 });
 
 /* ════════════════ EN LIGNE — Firebase RTDB (REST + EventSource, sans SDK) ════════════════ */
-const FB_BASE='https://evaluation-bloc-default-rtdb.europe-west1.firebasedatabase.app/td_duel/rooms';
+const FB_BASE=FB_ROOT+'/rooms';
 const fbURL=(code,path='')=>`${FB_BASE}/${code}${path}.json`;
 async function fbGET(u){const r=await fetch(u);return r.ok?r.json():null}
 const fbPUT=(u,d)=>fetch(u,{method:'PUT',body:JSON.stringify(d)});
@@ -2583,7 +2585,7 @@ function guestInterp(now){
 }
 
 /* ════════════════ DÉFI DU JOUR (graine quotidienne + classement) ════════════════ */
-const DAILY_BASE='https://evaluation-bloc-default-rtdb.europe-west1.firebasedatabase.app/td_duel/daily';
+const DAILY_BASE=FB_ROOT+'/daily';
 let RNG_ORIG=null;
 function dailySeed(){const d2=new Date();return d2.getFullYear()*10000+(d2.getMonth()+1)*100+d2.getDate()}
 function restoreRng(){if(RNG_ORIG){Math.random=RNG_ORIG;RNG_ORIG=null}G.daily=false}
@@ -2616,7 +2618,7 @@ async function dailyPushAndShow(){
 }
 
 /* ════════════════ RAID DE CLASSE (coopératif) ════════════════ */
-const RAID_BASE='https://evaluation-bloc-default-rtdb.europe-west1.firebasedatabase.app/td_duel/raids';
+const RAID_BASE=FB_ROOT+'/raids';
 const raidURL=(code,path='')=>`${RAID_BASE}/${code}${path}.json`;
 function raidLeave(){
   if(!G.raid)return;
